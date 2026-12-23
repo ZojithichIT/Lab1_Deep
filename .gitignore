@@ -1,0 +1,25 @@
+# Python & Virtual Environments
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# Environment & Secrets
+.env
+.env.*
+
+# Datasets (tránh file CSV > 100 MB vượt giới hạn GitHub)
+data/*
+!data/.gitkeep
+
+# Model Checkpoints & Weights
+models/*
+!models/.gitkeep
+
+# OS / Editor
+.DS_Store
+Thumbs.db
