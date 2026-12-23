@@ -1,0 +1,34 @@
+# Python & Virtual Environments
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# Environment & Secrets
+.env
+.env.*
+
+# Datasets & Archives
+data/FashionMNIST/
+data/*.gz
+data/*.zip
+data/*.tar
+data/*.tar.gz
+
+# Model Checkpoints & Weights
+models/*.pt
+models/*.pth
+models/*.ckpt
+models/*.onnx
+
+# Training Logs
+logs/*
+!logs/.gitkeep
+
+# OS / Editor
+.DS_Store
+Thumbs.db
