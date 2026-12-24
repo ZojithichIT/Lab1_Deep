@@ -1,0 +1,10 @@
+{
+  "total_samples": 59957,
+  "train_samples": 47965,
+  "val_samples": 11992,
+  "val_ratio_requested": 0.2,
+  "val_ratio_actual": 0.20001000717180645,
+  "seed": 42,
+  "num_classes": 10,
+  "cross_overlap_count": 0
+}
