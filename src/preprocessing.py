@@ -1,20 +1,22 @@
-"""Module tiền xử lý dữ liệu (Bước 3.1 & Bước 3.2) bằng NumPy thuần cho đầu vào MLP.
+"""Module tiền xử lý dữ liệu (Bước 3 & Bước 4) bằng NumPy thuần cho đầu vào MLP.
 
 Bao gồm:
 - Loại bỏ các dòng ảnh trùng lặp chính xác 100% trước khi chia tập (chống rò rỉ dữ liệu).
-- Chia Stratified Train/Validation cố định seed và kiểm chứng 0 ảnh trùng chéo.
-- Xuất kết quả từng công đoạn (`step3_1_dedup`, `step3_2_split`) bằng `.npz` nén + `.json`/`.csv`.
+- Chia Stratified Train/Validation cố định seed.
+- Duỗi phẳng ảnh về (N, 784) float32 và chuẩn hóa Min-Max (`X / 255.0 → [0.0, 1.0]`).
+- Xuất và nạp lại kết quả từng công đoạn (`step3_1_dedup`, `step3_2_split`, `step4_scaled`)
+  bằng định dạng `.npz` nén + báo cáo `.json`/`.csv`.
 """
 
 # Cho phép dùng cú pháp ghi chú kiểu dữ liệu hiện đại (như `float | None`)
 from __future__ import annotations
 
-import json  # Lưu/đọc metadata dạng JSON dễ kiểm tra
+import json  # Lưu/đọc metadata và tham số PixelScaler dạng JSON dễ kiểm tra
 from pathlib import Path  # Xử lý đường dẫn file gọn, tương thích Windows/Linux/macOS
 from typing import Any  # Kiểu gợi ý cho dictionary trả về chứa nhiều kiểu giá trị
 
 import numpy as np  # Xử lý mảng số vector hóa (không phụ thuộc scikit-learn/torch)
-import pandas as pd  # Tạo bảng thống kê phân bố 10 lớp sau khi chia tập
+import pandas as pd  # Tạo bảng thống kê phân bố 10 lớp và bảng so sánh scaling
 
 # Nhập hằng số cấu hình dùng chung từ `src/config.py`
 from src.config import (
@@ -23,8 +25,12 @@ from src.config import (
     IMAGE_WIDTH,
     NUM_CLASSES,
     NUM_FEATURES,
+    PREPROCESSING_OUTPUT_DIR,
     RANDOM_SEED,
 )
+
+# Phương pháp chuẩn hóa pixel được hỗ trợ (dựa trên EDA: chỉ dùng Min-Max X / 255.0)
+SUPPORTED_SCALING_METHODS: tuple[str, ...] = ("minmax",)
 
 
 def _write_json(data: dict[str, Any], path: Path) -> Path:
@@ -394,3 +400,271 @@ def stratified_train_val_split(
             print(f"Đã lưu đầu ra Bước 3.2 tại: {out_dir}")
 
     return x_train, y_train, x_val, y_val, split_summary
+
+
+class PixelScaler:
+    """
+    Bộ chuẩn hóa cường độ pixel Min-Max (`X / 255.0 → [0.0, 1.0]`) đầu vào cho MLP.
+
+    Nguyên tắc chống rò rỉ dữ liệu: bắt buộc gọi `.fit(x_train)` để kiểm chứng dải pixel
+    trên riêng tập Train, sau đó chỉ dùng `.transform(...)` cho Validation và Test.
+    """
+
+    def __init__(self, method: str = "minmax") -> None:
+        if method not in SUPPORTED_SCALING_METHODS:
+            raise ValueError(
+                f"Phương pháp scaling '{method}' không được hỗ trợ. "
+                f"Chỉ chấp nhận: {SUPPORTED_SCALING_METHODS}."
+            )
+        self.method: str = method
+        self.scale_factor_: float | None = None
+        self.is_fitted_: bool = False
+
+    def fit(self, images: np.ndarray) -> PixelScaler:
+        """Kiểm chứng dải pixel [0, 255] CHỈ từ tập Train và thiết lập hệ số chia 255.0."""
+        flat = flatten_images(images, dtype=np.float64)
+        min_val = float(flat.min())
+        max_val = float(flat.max())
+        if min_val < 0.0 or max_val > 255.0:
+            raise ValueError(
+                f"Min-Max scaling chia 255.0 yêu cầu pixel trong [0, 255], "
+                f"nhưng nhận [{min_val:.4f}, {max_val:.4f}]."
+            )
+        self.scale_factor_ = 255.0
+        self.is_fitted_ = True
+        return self
+
+    def transform(self, images: np.ndarray) -> np.ndarray:
+        """Duỗi phẳng sang `(N, 784)` và chuẩn hóa về `[0.0, 1.0]` kiểu `float32`."""
+        if not self.is_fitted_:
+            raise RuntimeError(
+                "PixelScaler chưa được fit trên tập Train. Hãy gọi .fit(x_train) trước."
+            )
+
+        # Tính toán ở float64 trước khi ép về float32 cho PyTorch MLP
+        flat = flatten_images(images, dtype=np.float64)
+        assert self.scale_factor_ is not None
+        scaled = flat / self.scale_factor_
+
+        return np.ascontiguousarray(scaled, dtype=np.float32)
+
+    def fit_transform(self, images: np.ndarray) -> np.ndarray:
+        """Kết hợp fit trên tập Train và biến đổi ngay tập Train."""
+        return self.fit(images).transform(images)
+
+    def get_params(self) -> dict[str, Any]:
+        """Trả về thông số chuẩn hóa để ghi log hoặc kiểm chứng tái lập."""
+        return {
+            "method": self.method,
+            "is_fitted": self.is_fitted_,
+            "scale_factor": self.scale_factor_,
+        }
+
+    def save(self, json_path: Path | str) -> Path:
+        """Lưu tham số chuẩn hóa đã fit ra file JSON để tái sử dụng cho tập Test ở Bước 7."""
+        if not self.is_fitted_:
+            raise RuntimeError("Không thể lưu PixelScaler khi chưa gọi .fit(x_train).")
+        return _write_json(self.get_params(), Path(json_path))
+
+    @classmethod
+    def load(cls, json_path: Path | str) -> PixelScaler:
+        """Khôi phục đối tượng `PixelScaler` đã fit từ file JSON."""
+        path = Path(json_path)
+        if not path.is_file():
+            raise FileNotFoundError(f"Không tìm thấy file tham số scaler: {path}")
+
+        with path.open("r", encoding="utf-8") as f:
+            data = json.load(f)
+
+        if data.get("is_fitted") is not True:
+            raise ValueError(f"File tham số scaler không ở trạng thái đã fit: {path}")
+
+        scaler = cls(method=data["method"])
+        scaler.scale_factor_ = (
+            float(data["scale_factor"]) if data.get("scale_factor") is not None else None
+        )
+        scaler.is_fitted_ = True
+        return scaler
+
+
+def save_scaled_outputs(
+    x_train: np.ndarray,
+    y_train: np.ndarray,
+    x_val: np.ndarray,
+    y_val: np.ndarray,
+    scaler: PixelScaler,
+    save_dir: Path | str,
+) -> dict[str, str]:
+    """Lưu mảng Train/Val đã duỗi phẳng & chuẩn hóa (`.npz`) kèm tham số `scaler` (`.json`)."""
+    out_dir = Path(save_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    npz_path = out_dir / f"mlp_data_{scaler.method}.npz"
+    scaler_path = out_dir / f"scaler_{scaler.method}.json"
+
+    np.savez_compressed(
+        npz_path,
+        x_train=x_train,
+        y_train=y_train,
+        x_val=x_val,
+        y_val=y_val,
+    )
+    scaler.save(scaler_path)
+
+    return {
+        "npz": str(npz_path),
+        "scaler_json": str(scaler_path),
+    }
+
+
+def prepare_mlp_data(
+    images: np.ndarray,
+    labels: np.ndarray,
+    val_ratio: float = 0.2,
+    scaling_method: str = "minmax",
+    drop_duplicates: bool = True,
+    seed: int = RANDOM_SEED,
+    save_outputs: bool = False,
+    output_dir: Path | str = PREPROCESSING_OUTPUT_DIR,
+    save_intermediate: bool = True,
+    verbose: bool = True,
+) -> dict[str, Any]:
+    """
+    Pipeline tiền xử lý trọn gói chuẩn chống Data Leakage cho mô hình MLP.
+
+    Thứ tự bắt buộc:
+        1. Loại bỏ dòng trùng lặp chính xác trong tập Train (nếu `drop_duplicates=True`).
+        2. Chia Stratified Train / Validation theo `val_ratio` và `seed`.
+        3. Duỗi phẳng sang `(N, 784)` float32, fit `PixelScaler` CHỈ trên Train, rồi transform Val.
+        4. Ép kiểu nhãn sang `int64` để khớp yêu cầu `CrossEntropyLoss` của PyTorch.
+
+    Khi `save_outputs=True`, tự động lưu đầu ra vào `output_dir`:
+        - `step3_1_dedup/` (nếu `save_intermediate=True` và `drop_duplicates=True`)
+        - `step3_2_split/` (nếu `save_intermediate=True`)
+        - `step4_scaled/` (`mlp_data_<method>.npz` và `scaler_<method>.json`)
+    """
+    base_dir = Path(output_dir)
+    dedup_dir = (base_dir / "step3_1_dedup") if (save_outputs and save_intermediate) else None
+    split_dir = (base_dir / "step3_2_split") if (save_outputs and save_intermediate) else None
+    scaled_dir = (base_dir / "step4_scaled") if save_outputs else None
+
+    # Bước 1: Khử trùng lặp chính xác trước khi chia tập
+    if drop_duplicates:
+        clean_images, clean_labels, dedup_summary = remove_exact_duplicates(
+            images, labels, save_dir=dedup_dir, verbose=verbose
+        )
+    else:
+        clean_images = np.asarray(images)
+        clean_labels = np.asarray(labels)
+        dedup_summary = {
+            "original_count": int(clean_images.shape[0]),
+            "unique_count": int(clean_images.shape[0]),
+            "removed_count": 0,
+            "label_conflicts": 0,
+            "removed_per_class": {},
+            "removed_per_class_named": {},
+            "removed_indices": [],
+        }
+
+    # Bước 2: Chia Stratified Train / Validation
+    x_train_raw, y_train_raw, x_val_raw, y_val_raw, split_summary = stratified_train_val_split(
+        clean_images,
+        clean_labels,
+        val_ratio=val_ratio,
+        seed=seed,
+        save_dir=split_dir,
+        verbose=verbose,
+    )
+
+    # Bước 3: Duỗi phẳng (N, 784) float32 & chuẩn hóa (fit duy nhất trên Train)
+    scaler = PixelScaler(method=scaling_method)
+    x_train = scaler.fit_transform(x_train_raw)
+    x_val = scaler.transform(x_val_raw)
+
+    # Bước 4: Ép kiểu nhãn sang int64 (chuẩn của PyTorch nn.CrossEntropyLoss)
+    y_train = np.ascontiguousarray(y_train_raw, dtype=np.int64)
+    y_val = np.ascontiguousarray(y_val_raw, dtype=np.int64)
+
+    scaling_params = scaler.get_params()
+    saved_files: dict[str, Any] = {}
+
+    if scaled_dir is not None:
+        if "saved_files" in dedup_summary:
+            saved_files["step3_1_dedup"] = dedup_summary["saved_files"]
+        if "saved_files" in split_summary:
+            saved_files["step3_2_split"] = split_summary["saved_files"]
+        saved_files["step4_scaled"] = save_scaled_outputs(
+            x_train, y_train, x_val, y_val, scaler, scaled_dir
+        )
+
+    if verbose:
+        print(f"=== Bước 4: Duỗi phẳng & Chuẩn hóa đầu vào MLP (method='{scaling_method}') ===")
+        print(
+            f"  - X_train: shape={x_train.shape}, dtype={x_train.dtype}, "
+            f"min={x_train.min():.4f}, max={x_train.max():.4f}, "
+            f"mean={x_train.mean():.4f}, std={x_train.std():.4f}"
+        )
+        print(
+            f"  - X_val  : shape={x_val.shape}, dtype={x_val.dtype}, "
+            f"min={x_val.min():.4f}, max={x_val.max():.4f}, "
+            f"mean={x_val.mean():.4f}, std={x_val.std():.4f}"
+        )
+        print(
+            f"  - y_train: shape={y_train.shape}, dtype={y_train.dtype} | "
+            f"y_val: shape={y_val.shape}, dtype={y_val.dtype}"
+        )
+        if scaled_dir is not None:
+            print(f"  - Đã lưu đầu ra Bước 4 tại: {scaled_dir}")
+        print("  - Lưu ý: Tập Test giữ nguyên, chỉ gọi scaler.transform(x_test_raw) ở Bước 7.")
+
+    return {
+        "x_train": x_train,
+        "y_train": y_train,
+        "x_val": x_val,
+        "y_val": y_val,
+        "scaler": scaler,
+        "dedup_summary": dedup_summary,
+        "split_summary": split_summary,
+        "scaling_params": scaling_params,
+        "saved_files": saved_files,
+    }
+
+
+def load_prepared_mlp_data(
+    method: str = "minmax",
+    output_dir: Path | str = PREPROCESSING_OUTPUT_DIR,
+) -> dict[str, Any]:
+    """
+    Nạp lại dữ liệu Train/Val đã chuẩn hóa (`.npz`) và `PixelScaler` (`.json`) từ đĩa.
+
+    Giúp Bước 5 (Training) dùng trực tiếp dữ liệu sạch mà không phải đọc lại file CSV gốc.
+    """
+    if method not in SUPPORTED_SCALING_METHODS:
+        raise ValueError(
+            f"Phương pháp scaling '{method}' không được hỗ trợ. "
+            f"Chỉ chấp nhận: {SUPPORTED_SCALING_METHODS}."
+        )
+
+    scaled_dir = Path(output_dir) / "step4_scaled"
+    npz_path = scaled_dir / f"mlp_data_{method}.npz"
+    scaler_path = scaled_dir / f"scaler_{method}.json"
+
+    if not npz_path.is_file():
+        raise FileNotFoundError(f"Không tìm thấy file dữ liệu đã chuẩn hóa: {npz_path}")
+
+    # Dùng context manager `with` để giải phóng file handle ngay trên Windows
+    with np.load(npz_path) as data:
+        x_train = np.array(data["x_train"], copy=True)
+        y_train = np.array(data["y_train"], copy=True)
+        x_val = np.array(data["x_val"], copy=True)
+        y_val = np.array(data["y_val"], copy=True)
+
+    scaler = PixelScaler.load(scaler_path)
+    return {
+        "x_train": x_train,
+        "y_train": y_train,
+        "x_val": x_val,
+        "y_val": y_val,
+        "scaler": scaler,
+        "scaling_params": scaler.get_params(),
+    }
