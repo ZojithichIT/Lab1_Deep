@@ -24,6 +24,7 @@ TRAIN_CSV_PATH: Path = DATA_DIR / "fashion-mnist_train.csv"  # Đường dẫn f
 TEST_CSV_PATH: Path = DATA_DIR / "fashion-mnist_test.csv"  # Đường dẫn file tập test (10,000 ảnh)
 OUTPUT_DIR: Path = LAB_DIR / "output"  # Thư mục lưu kết quả đầu ra (biểu đồ, mô hình...)
 EDA_OUTPUT_DIR: Path = OUTPUT_DIR / "eda"  # Thư mục con lưu biểu đồ của bước EDA
+PREPROCESSING_OUTPUT_DIR: Path = OUTPUT_DIR / "preprocessing"  # Thư mục con lưu dữ liệu & báo cáo bước tiền xử lý
 LOGS_DIR: Path = LAB_DIR / "logs"  # Thư mục lưu nhật ký huấn luyện (nếu cần)
 DOCS_DIR: Path = LAB_DIR / "docs"  # Thư mục lưu tài liệu dự án
 

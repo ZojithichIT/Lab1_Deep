@@ -20,6 +20,10 @@ data/*
 models/*
 !models/.gitkeep
 
+# Preprocessing binary array outputs (chỉ theo dõi file báo cáo nhẹ .json/.csv trên Git)
+output/preprocessing/**/*.npz
+output/preprocessing/**/*.npy
+
 # OS / Editor
 .DS_Store
 Thumbs.db
