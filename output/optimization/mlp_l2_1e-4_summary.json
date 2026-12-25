@@ -1,0 +1,31 @@
+{
+  "model_name": "mlp_l2_1e-4",
+  "device": "cpu",
+  "model_config": {
+    "input_dim": 784,
+    "hidden_dims": [
+      256,
+      128
+    ],
+    "num_classes": 10,
+    "dropout": 0.0,
+    "use_batchnorm": false
+  },
+  "num_parameters": 235146,
+  "epochs": 25,
+  "lr": 0.001,
+  "weight_decay": 0.0,
+  "l2_lambda": 0.0001,
+  "weight_l2_norm": 23.377207,
+  "seed": 42,
+  "best_epoch": 21,
+  "train_acc_at_best": 0.92161,
+  "val_acc": 0.895764,
+  "val_loss": 0.296415,
+  "val_macro_f1": 0.895765,
+  "shirt_f1": 0.739647,
+  "overfit_gap_pct": 2.5846,
+  "avg_epoch_time_sec": 5.1171,
+  "total_train_time_sec": 127.9414,
+  "checkpoint_path": "D:\\DL\\lab1\\models\\mlp_l2_1e-4_best.pt"
+}

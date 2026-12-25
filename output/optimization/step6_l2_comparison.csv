@@ -1,0 +1,5 @@
+model_name,l2_lambda,num_parameters,best_epoch,train_acc_pct,val_acc_pct,overfit_gap_pct,val_loss,val_macro_f1_pct,shirt_f1_pct,weight_l2_norm,avg_epoch_time_sec,total_train_time_sec
+mlp_v1_plain,0.0,235146,16,92.49,89.79,2.7,0.3139,89.77,73.07,46.8948,1.86,37.17
+mlp_l2_1e-4,0.0001,235146,21,92.16,89.58,2.58,0.2964,89.58,73.96,23.3772,5.12,127.94
+mlp_l2_5e-4,0.0005,235146,23,90.13,88.95,1.18,0.3081,88.89,71.94,13.6154,5.37,134.2
+mlp_l2_1e-3,0.001,235146,24,88.92,88.27,0.65,0.3347,88.17,70.7,10.7273,5.14,128.64
