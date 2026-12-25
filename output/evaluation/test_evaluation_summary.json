@@ -1,0 +1,78 @@
+{
+  "model_name": "mlp_v1_plain",
+  "checkpoint_path": "D:\\DL\\lab1\\models\\mlp_v1_plain_best.pt",
+  "model_config": {
+    "input_dim": 784,
+    "hidden_dims": [
+      256,
+      128
+    ],
+    "num_classes": 10,
+    "dropout": 0.0,
+    "use_batchnorm": false
+  },
+  "num_parameters": 235146,
+  "best_epoch": 16,
+  "l2_lambda": 0.0,
+  "weight_l2_norm": 46.894771,
+  "device": "cpu",
+  "scaler_params": {
+    "method": "minmax",
+    "is_fitted": true,
+    "scale_factor": 255.0
+  },
+  "test_checks": {
+    "test_csv_path": "D:\\DL\\lab1\\data\\fashion-mnist_test.csv",
+    "num_samples": 10000,
+    "num_features": 784,
+    "raw_dtype": "uint8",
+    "raw_min": 0,
+    "raw_max": 255,
+    "scaled_dtype": "float32",
+    "scaled_min": 0.0,
+    "scaled_max": 1.0,
+    "scaled_mean": 0.2869051396846771,
+    "scaled_std": 0.35401231050491333,
+    "nan_count": 0,
+    "num_classes": 10,
+    "class_counts": {
+      "0": 1000,
+      "1": 1000,
+      "2": 1000,
+      "3": 1000,
+      "4": 1000,
+      "5": 1000,
+      "6": 1000,
+      "7": 1000,
+      "8": 1000,
+      "9": 1000
+    },
+    "deduplicated": false
+  },
+  "test_acc": 0.8996,
+  "test_loss": 0.305577,
+  "test_macro_precision": 0.899972,
+  "test_macro_recall": 0.8996,
+  "test_macro_f1": 0.899311,
+  "test_shirt_f1": 0.719372,
+  "num_correct": 8996,
+  "num_errors": 1004,
+  "error_rate_pct": 10.04,
+  "mean_correct_loss": 0.063208,
+  "mean_error_loss": 2.477243,
+  "mean_correct_conf": 0.94766,
+  "mean_error_conf": 0.718729,
+  "high_conf_errors_ge_90": 206,
+  "high_conf_errors_ge_90_pct": 20.52,
+  "val_reference": {
+    "val_acc": 0.897932,
+    "val_loss": 0.313895,
+    "val_macro_f1": 0.897682,
+    "shirt_f1": 0.730702
+  },
+  "generalization_gap": {
+    "val_minus_test_acc_pct": -0.1668,
+    "test_minus_val_loss": -0.008318,
+    "val_minus_test_macro_f1_pct": -0.1629
+  }
+}

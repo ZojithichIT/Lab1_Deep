@@ -1,0 +1,16 @@
+true_label,true_name,pred_label,pred_name,count,row_pct
+6,Shirt,0,T-shirt/top,163,16.3
+4,Coat,2,Pullover,92,9.2
+0,T-shirt/top,6,Shirt,87,8.7
+6,Shirt,2,Pullover,67,6.7
+2,Pullover,6,Shirt,65,6.5
+6,Shirt,4,Coat,61,6.1
+2,Pullover,4,Coat,55,5.5
+4,Coat,6,Shirt,42,4.2
+9,Ankle boot,7,Sneaker,37,3.7
+3,Dress,0,T-shirt/top,29,2.9
+3,Dress,4,Coat,24,2.4
+5,Sandal,7,Sneaker,23,2.3
+4,Coat,3,Dress,22,2.2
+7,Sneaker,9,Ankle boot,22,2.2
+7,Sneaker,5,Sandal,21,2.1
