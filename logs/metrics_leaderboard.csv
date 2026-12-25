@@ -1,0 +1,6 @@
+rank,model_name,stage,architecture,num_parameters,dropout,use_batchnorm,epochs,lr,l2_lambda,seed,best_epoch,train_acc_at_best,val_acc,val_loss,val_macro_f1,shirt_f1,overfit_gap_pct,weight_l2_norm,total_train_time_sec,test_acc,test_loss,test_macro_f1,checkpoint_path
+1,mlp_v1_plain,step5_training,784->256->128->10,235146,0.0,False,20,0.001,0.0,42,18,0.9312,0.899099,0.308625,0.899134,0.742159,3.21,49.638226,45.2752,0.8968,0.307949,0.89665,E:\DeepLearning\Lab1_Deep\models\mlp_v1_plain_best.pt
+2,mlp_l2_1e-4,step6_optimization,784->256->128->10,235146,0.0,False,25,0.001,0.0001,42,24,0.926551,0.896598,0.309965,0.895741,0.725352,2.9953,23.678475,267.9575,,,,E:\DeepLearning\Lab1_Deep\models\mlp_l2_1e-4_best.pt
+3,mlp_l2_5e-4,step6_optimization,784->256->128->10,235146,0.0,False,25,0.001,0.0005,42,24,0.902783,0.889843,0.314681,0.888531,0.717084,1.294,13.58679,274.0598,,,,E:\DeepLearning\Lab1_Deep\models\mlp_l2_5e-4_best.pt
+4,mlp_l2_1e-3,step6_optimization,784->256->128->10,235146,0.0,False,25,0.001,0.001,42,23,0.888273,0.88559,0.326744,0.884918,0.699524,0.2682,10.777263,229.0701,,,,E:\DeepLearning\Lab1_Deep\models\mlp_l2_1e-3_best.pt
+5,baseline_softmax,step5_training,784->10 (Linear),7850,0.0,False,20,0.001,0.0,42,20,0.865923,0.856071,0.415166,0.856129,0.634046,0.9852,22.913318,15.9916,,,,E:\DeepLearning\Lab1_Deep\models\baseline_softmax_best.pt

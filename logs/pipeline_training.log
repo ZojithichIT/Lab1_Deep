@@ -1,0 +1,28 @@
+2026-12-25 23:25:03 | INFO    | ============================================================================================
+2026-12-25 23:25:03 | INFO    | LAB 1 FASHION-MNIST PIPELINE EXECUTION SUMMARY (7 STEPS: EDA -> MLP + L2 -> TEST EVAL)
+2026-12-25 23:25:03 | INFO    | ============================================================================================
+2026-12-25 23:25:03 | INFO    | [1/7] Environment & Seed: Python 3.12.5 | PyTorch 2.16.0+cpu | seed=42
+2026-12-25 23:25:03 | INFO    | [2/7] EDA Audit: 60,000 train images (28x28=784), 10 balanced classes, 0 NaN
+2026-12-25 23:25:03 | INFO    | --------------------------------------------------------------------------------------------
+2026-12-25 23:25:03 | INFO    | [3/7] Deduplication & Stratified Split: 60,000 -> 59,957 (-43 dup, 0 conflicts) | Train=47,965 / Val=11,992 (overlap=0)
+2026-12-25 23:25:03 | INFO    | [4/7] Feature Scaling: minmax (scale_factor=255.0) -> float32 [0.0, 1.0], 784 features
+2026-12-25 23:25:03 | INFO    | --------------------------------------------------------------------------------------------
+2026-12-25 23:25:03 | INFO    | [5/7] Step 5 Training (Baseline Softmax vs MLP v1 Plain, 20 epochs):
+2026-12-25 23:25:03 | INFO    |   -> mlp_v1_plain       | params=235,146 | best_ep=18/20 | val_acc=89.91% | val_loss=0.3086 | shirt_f1=74.22% | time=45.28s
+2026-12-25 23:25:03 | INFO    |   -> baseline_softmax   | params=7,850 | best_ep=20/20 | val_acc=85.61% | val_loss=0.4152 | shirt_f1=63.40% | time=15.99s
+2026-12-25 23:25:03 | INFO    | --------------------------------------------------------------------------------------------
+2026-12-25 23:25:03 | INFO    | [6/7] Step 6 Optimization (Pure L2 Regularization Sweep, 25 epochs):
+2026-12-25 23:25:03 | INFO    |   -> mlp_l2_1e-4        | l2=1e-04 | best_ep=24/25 | val_acc=89.66% | val_loss=0.3100 | shirt_f1=72.54% | ||W||2=23.68 | time=267.96s
+2026-12-25 23:25:03 | INFO    |   -> mlp_l2_5e-4        | l2=5e-04 | best_ep=24/25 | val_acc=88.98% | val_loss=0.3147 | shirt_f1=71.71% | ||W||2=13.59 | time=274.06s
+2026-12-25 23:25:03 | INFO    |   -> mlp_l2_1e-3        | l2=1e-03 | best_ep=23/25 | val_acc=88.56% | val_loss=0.3267 | shirt_f1=69.95% | ||W||2=10.78 | time=229.07s
+2026-12-25 23:25:03 | INFO    |   -> Best Model Selected (max(val_acc), tie-break min(val_loss)): mlp_v1_plain (val_acc=89.91%, val_loss=0.3086)
+2026-12-25 23:25:03 | INFO    | --------------------------------------------------------------------------------------------
+2026-12-25 23:25:03 | INFO    | [7/7] Final Test Evaluation (10,000 samples, mlp_v1_plain): Test Acc=89.68% | Test Loss=0.3079 | Macro-F1=89.66% | Shirt F1=72.82% | Errors=1,032 (P>=90%: 224)
+2026-12-25 23:25:03 | INFO    | --------------------------------------------------------------------------------------------
+2026-12-25 23:25:03 | INFO    | FINAL VALIDATION LEADERBOARD:
+2026-12-25 23:25:03 | INFO    |   #1 mlp_v1_plain       | Val Acc=89.91% | Val Loss=0.3086 | Macro-F1=89.91% | Shirt F1=74.22%
+2026-12-25 23:25:03 | INFO    |   #2 mlp_l2_1e-4        | Val Acc=89.66% | Val Loss=0.3100 | Macro-F1=89.57% | Shirt F1=72.54%
+2026-12-25 23:25:03 | INFO    |   #3 mlp_l2_5e-4        | Val Acc=88.98% | Val Loss=0.3147 | Macro-F1=88.85% | Shirt F1=71.71%
+2026-12-25 23:25:03 | INFO    |   #4 mlp_l2_1e-3        | Val Acc=88.56% | Val Loss=0.3267 | Macro-F1=88.49% | Shirt F1=69.95%
+2026-12-25 23:25:03 | INFO    |   #5 baseline_softmax   | Val Acc=85.61% | Val Loss=0.4152 | Macro-F1=85.61% | Shirt F1=63.40%
+2026-12-25 23:25:03 | INFO    | ============================================================================================
