@@ -1,6 +1,6 @@
 {
   "model_name": "mlp_v1_plain",
-  "checkpoint_path": "D:\\DL\\lab1\\models\\mlp_v1_plain_best.pt",
+  "checkpoint_path": "E:\\DeepLearning\\Lab1_Deep\\models\\mlp_v1_plain_best.pt",
   "model_config": {
     "input_dim": 784,
     "hidden_dims": [
@@ -12,9 +12,9 @@
     "use_batchnorm": false
   },
   "num_parameters": 235146,
-  "best_epoch": 16,
+  "best_epoch": 18,
   "l2_lambda": 0.0,
-  "weight_l2_norm": 46.894771,
+  "weight_l2_norm": 49.638226,
   "device": "cpu",
   "scaler_params": {
     "method": "minmax",
@@ -22,7 +22,7 @@
     "scale_factor": 255.0
   },
   "test_checks": {
-    "test_csv_path": "D:\\DL\\lab1\\data\\fashion-mnist_test.csv",
+    "test_csv_path": "E:\\DeepLearning\\Lab1_Deep\\data\\fashion-mnist_test.csv",
     "num_samples": 10000,
     "num_features": 784,
     "raw_dtype": "uint8",
@@ -49,30 +49,30 @@
     },
     "deduplicated": false
   },
-  "test_acc": 0.8996,
-  "test_loss": 0.305577,
-  "test_macro_precision": 0.899972,
-  "test_macro_recall": 0.8996,
-  "test_macro_f1": 0.899311,
-  "test_shirt_f1": 0.719372,
-  "num_correct": 8996,
-  "num_errors": 1004,
-  "error_rate_pct": 10.04,
-  "mean_correct_loss": 0.063208,
-  "mean_error_loss": 2.477243,
-  "mean_correct_conf": 0.94766,
-  "mean_error_conf": 0.718729,
-  "high_conf_errors_ge_90": 206,
-  "high_conf_errors_ge_90_pct": 20.52,
+  "test_acc": 0.8968,
+  "test_loss": 0.307949,
+  "test_macro_precision": 0.896649,
+  "test_macro_recall": 0.8968,
+  "test_macro_f1": 0.89665,
+  "test_shirt_f1": 0.72818,
+  "num_correct": 8968,
+  "num_errors": 1032,
+  "error_rate_pct": 10.32,
+  "mean_correct_loss": 0.060646,
+  "mean_error_loss": 2.456994,
+  "mean_correct_conf": 0.949903,
+  "mean_error_conf": 0.714269,
+  "high_conf_errors_ge_90": 224,
+  "high_conf_errors_ge_90_pct": 21.71,
   "val_reference": {
-    "val_acc": 0.897932,
-    "val_loss": 0.313895,
-    "val_macro_f1": 0.897682,
-    "shirt_f1": 0.730702
+    "val_acc": 0.899099,
+    "val_loss": 0.308625,
+    "val_macro_f1": 0.899134,
+    "shirt_f1": 0.742159
   },
   "generalization_gap": {
-    "val_minus_test_acc_pct": -0.1668,
-    "test_minus_val_loss": -0.008318,
-    "val_minus_test_macro_f1_pct": -0.1629
+    "val_minus_test_acc_pct": 0.2299,
+    "test_minus_val_loss": -0.000676,
+    "val_minus_test_macro_f1_pct": 0.2484
   }
 }

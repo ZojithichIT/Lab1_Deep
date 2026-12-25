@@ -10,7 +10,7 @@
   "lr": 0.001,
   "weight_decay": 0.0,
   "l2_lambda": 0.0,
-  "weight_l2_norm": 22.913317,
+  "weight_l2_norm": 22.913318,
   "seed": 42,
   "best_epoch": 20,
   "train_acc_at_best": 0.865923,
@@ -19,7 +19,7 @@
   "val_macro_f1": 0.856129,
   "shirt_f1": 0.634046,
   "overfit_gap_pct": 0.9852,
-  "avg_epoch_time_sec": 0.9174,
-  "total_train_time_sec": 18.3557,
-  "checkpoint_path": "D:\\DL\\lab1\\models\\baseline_softmax_best.pt"
+  "avg_epoch_time_sec": 0.7993,
+  "total_train_time_sec": 15.9916,
+  "checkpoint_path": "E:\\DeepLearning\\Lab1_Deep\\models\\baseline_softmax_best.pt"
 }

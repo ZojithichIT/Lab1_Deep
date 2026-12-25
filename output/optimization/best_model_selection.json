@@ -1,7 +1,7 @@
 {
   "model_name": "mlp_v1_plain",
   "l2_lambda": 0.0,
-  "checkpoint_path": "D:\\DL\\lab1\\models\\mlp_v1_plain_best.pt",
+  "checkpoint_path": "E:\\DeepLearning\\Lab1_Deep\\models\\mlp_v1_plain_best.pt",
   "model_config": {
     "input_dim": 784,
     "hidden_dims": [
@@ -12,12 +12,12 @@
     "dropout": 0.0,
     "use_batchnorm": false
   },
-  "best_epoch": 16,
-  "val_acc": 0.897932,
-  "val_loss": 0.313895,
-  "val_macro_f1": 0.897682,
-  "shirt_f1": 0.730702,
-  "overfit_gap_pct": 2.6992,
-  "weight_l2_norm": 46.894771,
+  "best_epoch": 18,
+  "val_acc": 0.899099,
+  "val_loss": 0.308625,
+  "val_macro_f1": 0.899134,
+  "shirt_f1": 0.742159,
+  "overfit_gap_pct": 3.21,
+  "weight_l2_norm": 49.638226,
   "selection_criterion": "max(val_acc), tie-break min(val_loss)"
 }
