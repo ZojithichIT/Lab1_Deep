@@ -1,0 +1,5 @@
+{
+  "method": "minmax",
+  "is_fitted": true,
+  "scale_factor": 255.0
+}

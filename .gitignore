@@ -12,22 +12,17 @@ venv/
 .env
 .env.*
 
-# Datasets & Archives
-data/FashionMNIST/
-data/*.gz
-data/*.zip
-data/*.tar
-data/*.tar.gz
+# Datasets (tránh file CSV > 100 MB vượt giới hạn GitHub)
+data/*
+!data/.gitkeep
 
 # Model Checkpoints & Weights
-models/*.pt
-models/*.pth
-models/*.ckpt
-models/*.onnx
+models/*
+!models/.gitkeep
 
-# Training Logs
-logs/*
-!logs/.gitkeep
+# Preprocessing binary array outputs (chỉ theo dõi file báo cáo nhẹ .json/.csv trên Git)
+output/preprocessing/**/*.npz
+output/preprocessing/**/*.npy
 
 # OS / Editor
 .DS_Store

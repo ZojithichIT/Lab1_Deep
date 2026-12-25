@@ -1,1 +1,1 @@
-"""Lab 1 Deep Learning source package."""
+"""Source modules for Lab 1: Fashion-MNIST classification with MLP."""
