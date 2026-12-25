@@ -2,105 +2,79 @@
 
 ## 1. Tổng quan (Overview)
 - **Môn học:** Deep Learning
-- **Đề bài:** **Practice 1 — PyTorch FashionMNIST Classification** (xem chi tiết tại [docs/lab1_specification.md](./docs/lab1_specification.md) và ảnh đề gốc [docs/practice1_slide.jpg](./docs/practice1_slide.jpg))
+- **Đề bài:** **Practice 1 — PyTorch FashionMNIST Classification** (xem chi tiết tại [lab1_specification.md](./lab1_specification.md) và ảnh slide gốc [practice1_slide.jpg](./practice1_slide.jpg))
 - **Loại bài toán:** Multi-class Image Classification (10 lớp)
-- **Framework:** PyTorch (`torch`, `torchvision`)
-- **Bộ dữ liệu (Dataset):** FashionMNIST (`torchvision.datasets.FashionMNIST`) — ảnh grayscale kích thước `1 × 28 × 28`, gồm 10 lớp trang phục, 60,000 ảnh train và 10,000 ảnh test.
-- **Hàm mất mát & Thước đo đánh giá:** `CrossEntropyLoss`, **Accuracy** (thước đo chính theo đề bài), kết hợp biểu đồ Loss curves và Confusion Matrix để phân tích lỗi.
+- **Pipeline dự án:**
+  - **Bước 1–4 (EDA & Preprocessing):** Đọc dữ liệu từ CSV (`fashion-mnist_train.csv`, `fashion-mnist_test.csv`), kiểm tra schema/EDA, khử trùng lặp chính xác, chia Stratified Train/Validation và chuẩn hóa Min-Max (`[0, 1]`) bằng NumPy/Pandas.
+  - **Bước 5+ (Training & Evaluation):** Nạp dữ liệu đã chuẩn hóa (`mlp_data_minmax.npz`), chuyển sang **PyTorch `Tensor` → `Dataset` → `DataLoader`**, tự xây dựng kiến trúc `nn.Module`, vòng lặp huấn luyện (`forward → loss → backward → optimize`), đánh giá Accuracy, trực quan hóa loss và hiển thị ảnh `Predicted vs Actual`.
+- **Bộ dữ liệu (Dataset):** FashionMNIST — ảnh grayscale `28 × 28` (`784` pixel), 10 lớp trang phục, 60,000 mẫu train và 10,000 mẫu test.
+- **Thước đo đánh giá:** `Accuracy` (chỉ số chính), kết hợp `CrossEntropyLoss`, `Macro-F1`, `Confusion Matrix` và `Loss curves`.
 
 ---
 
-## 2. Yêu cầu & Đầu ra cần bàn giao (Requirements & Deliverables)
-
-1. **Learn:** PyTorch Tensors, `Dataset` / `DataLoader`, `Transforms`, xây dựng mô hình (`nn.Module`), Autograd, Optimization và Save/Load model.
-2. **Implement:**
-   - Load bộ dữ liệu FashionMNIST và áp dụng transforms.
-   - Xây dựng mạng nơ-ron (ANN/MLP baseline trước, sau đó có thể mở rộng/so sánh).
-   - Viết vòng lặp huấn luyện chuẩn (`forward` → `loss` → `backward` → `optimize`).
-   - Đánh giá độ chính xác (Accuracy) và thực hiện lưu/nạp lại mô hình.
-3. **Tasks:**
-   - Thử nghiệm thay đổi kiến trúc mạng và hyperparameters (learning rate, batch size, epochs, optimizer, hidden layers, regularization).
-   - Trực quan hóa biểu đồ loss qua các epoch.
-   - Hiển thị hình ảnh so sánh nhãn dự đoán (`Predicted`) và nhãn thực tế (`Actual`).
-4. **Deliver & Ánh xạ thư mục:**
-   - **Python code:** Lưu module tái sử dụng trong `src/` và notebook thử nghiệm trong `notebooks/`.
-   - **Saved model checkpoints:** Lưu trong `models/`.
-   - **Loss graphs & Image displays:** Lưu trong `outputs/`.
-   - **Brief report:** Lưu trong `docs/` (và cập nhật bảng kết quả tại `README.md`).
-5. **Use:** Tham khảo tài liệu và hướng dẫn chính thức từ PyTorch docs/tutorials.
-
----
-
-## 3. Cấu trúc thư mục (Project Structure)
+## 2. Cấu trúc thư mục (Project Structure)
 
 ```text
 Lab1_Deep/
-├── data/                        # Dữ liệu FashionMNIST tải về và dữ liệu đã xử lý
-├── docs/                        # Đề bài, ảnh slide gốc và báo cáo ngắn
-│   ├── lab1_specification.md    # Bản ghi chi tiết đề bài Practice 1
-│   └── practice1_slide.jpg      # Ảnh chụp slide đề bài gốc
-├── logs/                        # Log huấn luyện và TensorBoard runs
-├── models/                      # Checkpoints và trọng số mô hình (.pth / .pt)
-├── notebooks/                   # Notebooks EDA, baseline và trực quan hóa
-├── outputs/                     # Biểu đồ loss, hình ảnh Predicted vs Actual, metrics
-├── src/                         # Mã nguồn Python tái sử dụng (dataset, model, train, evaluate, utils)
-└── README.md                    # Tài liệu tổng quan của Lab 1
+├── data/                                # Dữ liệu cục bộ (không commit file CSV/raw nặng lên Git)
+│   ├── FashionMNIST/raw/                # Dữ liệu IDX gốc (*-ubyte / *.gz)
+│   ├── fashion-mnist_train.csv          # Tập train dạng CSV (sinh từ convert_ubyte_to_csv.py)
+│   └── fashion-mnist_test.csv           # Tập test dạng CSV (sinh từ convert_ubyte_to_csv.py)
+├── docs/                                # Tài liệu đề bài, hướng dẫn và lịch sử trao đổi
+│   ├── README.md                        # Tài liệu tổng quan Lab 1
+│   ├── lab1_specification.md            # Bản ghi chi tiết đề bài Practice 1
+│   ├── practice1_slide.jpg              # Ảnh chụp slide đề bài gốc
+│   └── conversation-history.md          # Ghi chú trao đổi dự án
+├── logs/                                # Nhật ký tiến độ và log huấn luyện
+│   └── progress-log.md
+├── models/                              # Checkpoints và trọng số mô hình (.pth / .pt)
+├── notebooks/                           # Notebooks thử nghiệm & trực quan hóa
+├── output/                              # Kết quả EDA, Preprocessing và đánh giá mô hình
+│   ├── eda/                             # Biểu đồ thống kê & phân tích dữ liệu (EDA)
+│   └── preprocessing/                   # Báo cáo dedup, split, scaler & dữ liệu .npz
+├── src/                                 # Mã nguồn Python tái sử dụng
+│   ├── config.py                        # Hằng số, đường dẫn, seed và metric cấu hình
+│   ├── convert_ubyte_to_csv.py          # Script tải/chuyển IDX (*-ubyte) sang CSV chuẩn
+│   ├── data_loader.py                   # Nạp và kiểm tra CSV Fashion-MNIST
+│   ├── eda_stats.py                     # Thống kê EDA (schema, trùng lặp, cosine similarity)
+│   ├── eda_plots.py                     # Trực quan hóa EDA
+│   ├── preprocessing.py                 # Dedup, Stratified Split, PixelScaler (Min-Max)
+│   └── preprocessing_plots.py           # Biểu đồ kiểm chứng tiền xử lý
+└── requirements.txt                     # Danh sách thư viện Python cần thiết
 ```
 
 ---
 
-## 4. Yêu cầu môi trường & Cài đặt (Environment & Setup)
+## 3. Cài đặt & Chuẩn bị dữ liệu (Setup & Quickstart)
 
 Khuyến nghị sử dụng môi trường ảo (`venv` hoặc `conda`) với Python >= 3.10:
 
 ```bash
-# Tạo và kích hoạt môi trường ảo (venv)
+# 1. Tạo và kích hoạt môi trường ảo (Windows PowerShell)
 python -m venv .venv
-# Windows (PowerShell)
 .\.venv\Scripts\Activate.ps1
 
-# Các thư viện chính cần thiết
-pip install torch torchvision matplotlib numpy
-# Hoặc cài theo requirements.txt (khi có)
+# 2. Cài đặt thư viện
 pip install -r requirements.txt
+
+# 3. Chuẩn bị dữ liệu CSV (tự động tải IDX gốc nếu thiếu và convert sang data/*.csv)
+python -m src.convert_ubyte_to_csv
 ```
 
-> Lưu ý: Viết mã nguồn hỗ trợ chọn thiết bị tự động (`cuda` nếu có GPU khả dụng, ngược lại dùng `cpu`).
+> Lưu ý: Nếu máy đã có sẵn 4 file `*-ubyte` trong `data/FashionMNIST/raw/`, script sẽ convert trực tiếp không cần tải lại từ Internet. Dùng thêm `--force` nếu muốn ghi đè CSV cũ.
 
 ---
 
-## 5. Quy trình thực nghiệm (Workflow)
-
-Tuân thủ quy tắc thực hành của workspace Deep Learning:
-
-1. **Khám phá dữ liệu (EDA) & Chia dữ liệu:**
-   - Kiểm tra kích thước tensor (`(B, 1, 28, 28)`), phân bố 10 lớp nhãn và phạm vi giá trị pixel.
-   - Tách tập **Validation** từ 60,000 ảnh train gốc để tinh chỉnh hyperparameter; giữ nguyên 10,000 ảnh **Test** độc lập để đánh giá cuối cùng.
-   - Fit/tính toán chuẩn hóa (`mean`, `std`) chỉ trên tập Train để tránh data leakage.
-2. **Xây dựng Baseline:**
-   - Khởi tạo mô hình cơ sở đơn giản (ví dụ: Logistic Regression / MLP 1-2 tầng ẩn) để làm mốc benchmark.
-3. **Thử nghiệm & Tối ưu hóa:**
-   - So sánh các biến thể kiến trúc (số tầng, số neuron, activation, Dropout/BatchNorm) và hyperparameters (optimizer `SGD`/`Adam`, learning rate, batch size).
-   - Lưu log vào `logs/` và checkpoint tốt nhất trên Validation vào `models/`.
-4. **Chẩn đoán & Đánh giá:**
-   - Trực quan hóa `Train Loss` vs `Val Loss` để nhận diện Underfitting/Overfitting.
-   - Hiển thị ảnh `Predicted vs Actual` và phân tích các lớp dễ nhầm lẫn (Confusion Matrix) trước khi đánh giá một lần cuối trên tập Test.
-
----
-
-## 6. Kết quả thực nghiệm (Experiments)
+## 4. Kết quả thực nghiệm (Experiments)
 
 | Experiment / Model | Architecture & Hyperparameters | Val Accuracy | Test Accuracy | Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| `[TODO: Baseline]` | `[TODO]` | `[TODO]` | `[TODO]` | `[TODO]` |
+| `[TODO: Baseline MLP]` | `[TODO]` | `[TODO]` | `[TODO]` | `[TODO]` |
 | `[TODO: Experiment 2]` | `[TODO]` | `[TODO]` | `[TODO]` | `[TODO]` |
 
 ---
 
-## 7. Quy ước & Tái lập (Conventions & Reproducibility)
-- **Random Seed:** Cố định seed cho `random`, `numpy`, và `torch` (`torch.manual_seed`, `torch.cuda.manual_seed_all`) để tái lập kết quả.
-- **Tổ chức code:** Tách logic dùng chung (`dataset.py`, `model.py`, `train.py`, `evaluate.py`, `utils.py`) vào `src/`, tránh lặp code dài trong `notebooks/`.
-- **Đặt tên:**
-  - Python files/functions/variables: `snake_case`; Classes: `PascalCase`; Constants: `UPPER_SNAKE_CASE`.
-  - Notebooks: đánh số thứ tự dạng `snake_case` (ví dụ: `01_eda.ipynb`, `02_baseline.ipynb`).
-- **Quản lý Git:** Không commit dữ liệu tải về trong `data/`, trọng số trong `models/`, file log nặng trong `logs/`, hoặc API tokens/credentials.
+## 5. Quy ước & Tái lập (Conventions & Reproducibility)
+- **Random Seed:** Cố định `RANDOM_SEED = 42` trong `src/config.py` cho Python, NumPy và PyTorch.
+- **Chống Data Leakage:** Mọi thống kê chuẩn hóa (`PixelScaler`) chỉ `fit` trên tập Train sau khi đã tách Stratified Train/Val; tập Test giữ nguyên độc lập đến bước đánh giá cuối.
+- **Quản lý Git:** Không commit dữ liệu nặng (`data/*`), weights (`models/*`), hoặc mảng nhị phân (`output/preprocessing/**/*.npz`, `*.npy`).
