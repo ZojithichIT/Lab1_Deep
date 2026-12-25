@@ -7,7 +7,7 @@
 - **Pipeline dự án:**
   - **Bước 1–4 (EDA & Preprocessing):** Đọc dữ liệu từ CSV (`fashion-mnist_train.csv`, `fashion-mnist_test.csv`), kiểm tra schema/EDA, khử trùng lặp chính xác, chia Stratified Train/Validation và chuẩn hóa Min-Max (`[0, 1]`) bằng NumPy/Pandas.
   - **Bước 5+ (Training & Evaluation):** Nạp dữ liệu đã chuẩn hóa (`mlp_data_minmax.npz`), chuyển sang **PyTorch `Tensor` → `Dataset` → `DataLoader`**, tự xây dựng kiến trúc `nn.Module`, vòng lặp huấn luyện (`forward → loss → backward → optimize`), đánh giá Accuracy, trực quan hóa loss và hiển thị ảnh `Predicted vs Actual`.
-- **Bộ dữ liệu (Dataset):** FashionMNIST — ảnh grayscale `28 × 28` (`784` pixel), 10 lớp trang phục, 60,000 mẫu train và 10,000 mẫu test.
+- **Bộ dữ liệu (Dataset):** FashionMNIST từ Kaggle ([zalando-research/fashionmnist](https://www.kaggle.com/datasets/zalando-research/fashionmnist)) — ảnh grayscale `28 × 28` (`784` pixel), 10 lớp trang phục, 60,000 mẫu train và 10,000 mẫu test.
 - **Thước đo đánh giá:** `Accuracy` (chỉ số chính), kết hợp `CrossEntropyLoss`, `Macro-F1`, `Confusion Matrix` và `Loss curves`.
 
 ---
@@ -16,10 +16,9 @@
 
 ```text
 Lab1_Deep/
-├── data/                                # Dữ liệu cục bộ (không commit file CSV/raw nặng lên Git)
-│   ├── FashionMNIST/raw/                # Dữ liệu IDX gốc (*-ubyte / *.gz)
-│   ├── fashion-mnist_train.csv          # Tập train dạng CSV (sinh từ convert_ubyte_to_csv.py)
-│   └── fashion-mnist_test.csv           # Tập test dạng CSV (sinh từ convert_ubyte_to_csv.py)
+├── data/                                # Dữ liệu cục bộ (không commit file CSV nặng lên Git)
+│   ├── fashion-mnist_train.csv          # Tập train dạng CSV (tải từ Kaggle qua download_data.py)
+│   └── fashion-mnist_test.csv           # Tập test dạng CSV (tải từ Kaggle qua download_data.py)
 ├── docs/                                # Tài liệu đề bài, hướng dẫn và lịch sử trao đổi
 │   ├── README.md                        # Tài liệu tổng quan Lab 1
 │   ├── lab1_specification.md            # Bản ghi chi tiết đề bài Practice 1
@@ -34,7 +33,7 @@ Lab1_Deep/
 │   └── preprocessing/                   # Báo cáo dedup, split, scaler & dữ liệu .npz
 ├── src/                                 # Mã nguồn Python tái sử dụng
 │   ├── config.py                        # Hằng số, đường dẫn, seed và metric cấu hình
-│   ├── convert_ubyte_to_csv.py          # Script tải/chuyển IDX (*-ubyte) sang CSV chuẩn
+│   ├── download_data.py                 # Script tải CSV Fashion-MNIST từ Kaggle (kagglehub)
 │   ├── data_loader.py                   # Nạp và kiểm tra CSV Fashion-MNIST
 │   ├── eda_stats.py                     # Thống kê EDA (schema, trùng lặp, cosine similarity)
 │   ├── eda_plots.py                     # Trực quan hóa EDA
@@ -57,11 +56,11 @@ python -m venv .venv
 # 2. Cài đặt thư viện
 pip install -r requirements.txt
 
-# 3. Chuẩn bị dữ liệu CSV (tự động tải IDX gốc nếu thiếu và convert sang data/*.csv)
-python -m src.convert_ubyte_to_csv
+# 3. Tải dữ liệu CSV từ Kaggle (chỉ copy 2 file fashion-mnist_train.csv & fashion-mnist_test.csv vào data/)
+python -m src.download_data
 ```
 
-> Lưu ý: Nếu máy đã có sẵn 4 file `*-ubyte` trong `data/FashionMNIST/raw/`, script sẽ convert trực tiếp không cần tải lại từ Internet. Dùng thêm `--force` nếu muốn ghi đè CSV cũ.
+> Lưu ý: Nguồn dữ liệu chính thức là [Kaggle FashionMNIST](https://www.kaggle.com/datasets/zalando-research/fashionmnist). Dùng thêm `--force` nếu muốn tải lại và ghi đè các file CSV hiện có.
 
 ---
 
