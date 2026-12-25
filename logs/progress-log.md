@@ -18,7 +18,7 @@
 | **4** | Preprocessing (Flatten `(N, 784) float32` & Scaling cho MLP) | `src/preprocessing.py` | **Hoàn tất (`100%`)** |
 | **5** | Training (Baseline Softmax → MLP PyTorch) | `src/models.py`, `src/trainer.py`, `src/training_plots.py` | **Hoàn tất (`100%`)** |
 | **6** | Optimization (L2 Regularization trên tập Validation) | `src/trainer.py`, `src/training_plots.py` | **Hoàn tất (`100%`)** |
-| **7** | Final Evaluation & Error Analysis (chỉ mở Test 1 lần) | `src/evaluation.py` *(dự kiến)* | Chưa thực hiện |
+| **7** | Final Evaluation & Error Analysis (chỉ mở Test 1 lần) | `src/evaluation.py`, `src/evaluation_plots.py` | **Hoàn tất (`100%`)** |
 
 ---
 
@@ -60,6 +60,8 @@ d:\DL\lab1\
 │   └── fashion_mnist_mlp_v2.ipynb
 ├── output\
 │   ├── eda\                         (18 file PNG; đã xóa pca_analysis.png)
+│   ├── evaluation\                  (8 file: 5 .csv/.json + 3 .png)
+│   │   └── plots\                   (3 file PNG Lollipop/Dumbbell, Pred vs Actual, High-Loss)
 │   ├── optimization\                (13 file: 11 .csv/.json + 2 .png)
 │   │   └── plots\                   (2 file PNG so sánh L2 & đường cong Val)
 │   ├── preprocessing\               (10 file: 3 .npz + 5 .json/.csv + 2 .png)
@@ -75,6 +77,8 @@ d:\DL\lab1\
     ├── data_loader.py
     ├── eda_plots.py
     ├── eda_stats.py
+    ├── evaluation.py
+    ├── evaluation_plots.py
     ├── models.py
     ├── preprocessing.py
     ├── preprocessing_plots.py
@@ -90,7 +94,7 @@ d:\DL\lab1\
 | :--- | :--- | :--- | :--- |
 | `d:\DL\.agents\SIGNATURE.md` | Cập nhật | Ký cam kết tuân thủ bộ rules và workflows bằng tiếng Việt cho `d:\DL` (ngày `2026-12-20`) | Đọc lại toàn bộ `24` dòng |
 | `d:\DL\lab1\src\__init__.py` | Tạo mới | Khai báo package `src` cho Lab 1 | Import sạch từ `d:\DL\lab1` và `d:\DL\lab1\notebooks` |
-| `d:\DL\lab1\src\config.py` | Tạo mới + cập nhật (`2026-12-24`) | Hằng số (`RANDOM_SEED = 42`, paths `data/output/logs/docs`, `PREPROCESSING_OUTPUT_DIR`, `TRAINING_OUTPUT_DIR`, `OPTIMIZATION_OUTPUT_DIR`, `MODELS_DIR`, `28 × 28 = 784`, `10` lớp `CLASS_NAMES`, `PRIMARY_METRIC`, `SECONDARY_METRICS`), `set_seed()`, `check_environment()` | Đã kiểm chứng tồn tại CSV và versions `torch`/`numpy`/`pandas`/`matplotlib`/`seaborn` |
+| `d:\DL\lab1\src\config.py` | Tạo mới + cập nhật (`2026-12-25`) | Hằng số (`RANDOM_SEED = 42`, paths `data/output/logs/docs`, `PREPROCESSING_OUTPUT_DIR`, `TRAINING_OUTPUT_DIR`, `OPTIMIZATION_OUTPUT_DIR`, `EVALUATION_OUTPUT_DIR`, `MODELS_DIR`, `28 × 28 = 784`, `10` lớp `CLASS_NAMES`, `PRIMARY_METRIC`, `SECONDARY_METRICS`), `set_seed()`, `check_environment()` | Đã kiểm chứng tồn tại CSV và versions `torch`/`numpy`/`pandas`/`matplotlib`/`seaborn` |
 | `d:\DL\lab1\src\data_loader.py` | Tạo mới | `load_fashion_mnist_csv()` (đọc `uint8`, xác nhận nạp thành công) và `reshape_to_images()` (`(N, 784) → (N, 28, 28)`) | `images: (60000, 784) uint8`, `labels: (60000,) uint8`, `RAM: 44.92 MB` |
 | `d:\DL\lab1\src\eda_stats.py` | Tạo mới + chỉnh sửa (`2026-12-24`) | Module thống kê thuần (không import `matplotlib`/`seaborn`): schema 5 tiêu chí, chất lượng, trùng lặp, phân bố 10 lớp, ngoại lai `1.5×IQR`, pixel stats, mean/std images, cosine similarity `10×10`. **Đã xóa `compute_pca_projection()`.** | `Select-String` xác nhận `0` tham chiếu PCA; chạy qua toàn bộ cell EDA trong notebook |
 | `d:\DL\lab1\src\eda_plots.py` | Tạo mới + chỉnh sửa (`2026-12-24`) | Toàn bộ biểu đồ EDA (`18` PNGs lưu tại `output/eda/`). **Đã xóa `plot_pca_analysis()`.** | `Select-String` xác nhận `0` tham chiếu PCA; `output/eda/` còn đúng `18` file PNG |
@@ -100,7 +104,9 @@ d:\DL\lab1\
 | `d:\DL\lab1\src\models.py` | Tạo mới (`2026-12-24`) | `SoftmaxRegression` (`7,850` tham số), `FashionMLP` (`235,146` tham số thuần, hỗ trợ tùy chọn `dropout`/`use_batchnorm` cho Bước 6), `count_parameters()` | Unit test shape & số tham số PASS |
 | `d:\DL\lab1\src\trainer.py` | Tạo mới + mở rộng (`2026-12-24`) | `get_device()`, `create_dataloaders()`, `compute_classification_metrics()` (NumPy thuần), `evaluate_model()`, `_compute_l2_penalty()` (không phạt `bias`), `compute_weight_l2_norm()`, `train_model(..., l2_lambda=0.0)`, `build_model_comparison_table()`, `run_l2_optimization_experiments()` | Unit test metric/tái lập/L2 bỏ bias PASS; hoàn tất Bước 5 (`2` mô hình) + Bước 6 (`3` mô hình L2) |
 | `d:\DL\lab1\src\training_plots.py` | Tạo mới + mở rộng (`2026-12-24`) | `plot_training_curves()`, `plot_baseline_vs_mlp_diagnostics()`, `plot_step6_l2_comparison()`, `plot_step6_l2_learning_curves()` | Xuất `4` PNG (`2` Bước 5 + `2` Bước 6), đã duyệt trực quan sạch bố cục |
-| `d:\DL\lab1\notebooks\fashion_mnist_mlp_v2.ipynb` | Tạo mới + chỉnh sửa (`2026-12-24`) | Notebook v2 `33` cells: lộ trình `7` bước (`6/7` hoàn tất), đã thêm `3` cells Bước 6 (L2 thuần) | Compile sạch các cell Bước 6 + đã chạy `19/19` code cells Bước 1–5 không lỗi |
+| `d:\DL\lab1\src\evaluation.py` | Tạo mới (`2026-12-25`) | Đánh giá cuối cùng trên tập Test (không matplotlib): `load_trained_model()`, `prepare_test_data()` (nạp lại `scaler_minmax.json`, không deduplicate Test), `compute_top_confused_pairs()`, `build_high_loss_errors_df()`, `evaluate_on_test()` | Unit test synthetic PASS; mở Test `1` lần (`10,000` mẫu, `support = 1,000`/lớp), xuất `5` file báo cáo `.json`/`.csv` |
+| `d:\DL\lab1\src\evaluation_plots.py` | Tạo mới + cập nhật (`2026-12-25`) | `plot_test_confusion_and_f1()` (Lollipop Top 10 cặp nhầm lẫn + Dumbbell `Val → Test F1`), `plot_predicted_vs_actual_gallery()`, `plot_high_loss_errors_gallery()` | Xuất `3` PNG (`output/evaluation/plots/`), đã duyệt trực quan không cắt/đè chữ |
+| `d:\DL\lab1\notebooks\fashion_mnist_mlp_v2.ipynb` | Tạo mới + chỉnh sửa (`2026-12-25`) | Notebook v2 `36` cells: lộ trình `7` bước (`7/7` hoàn tất), đã bổ sung `3` cells Bước 7 (đánh giá Test & High-Loss gallery) | Compile cú pháp `ast.parse` và kiểm tra cấu trúc JSON `36` cells sạch |
 | `d:\DL\lab1\.gitignore`, `data/.gitkeep`, `models/.gitkeep` | Tạo mới + cập nhật (`2026-12-24`) | Bỏ qua CSV/ubyte/models/pycache và `output/preprocessing/**/*.{npz,npy}` (vẫn theo dõi `.json`/`.csv`); đã đẩy nhánh `feat/lab1-csv-eda` (`41189b4`) | `git status -s -u` xác nhận `0` file `.npz` hiện lên và đủ `5` báo cáo `.json`/`.csv` được nhận diện |
 
 ---
@@ -203,8 +209,27 @@ d:\DL\lab1\
 
 ---
 
+### 4.6. Kết quả Bước 7 — Final Evaluation & High-Loss Error Analysis (`output/evaluation/`, Test `10,000` mẫu)
+
+- **Mô hình cuối đã chốt:** `mlp_v1_plain` (`FashionMLP(784 → 256 → 128 → 10, ReLU)`, `235,146` tham số, `best_epoch = 16`, `||W||₂ = 46.89`), mở `fashion-mnist_test.csv` **đúng `1` lần** (không khử trùng lặp), chuẩn hóa bằng `PixelScaler.load("output/preprocessing/step4_scaled/scaler_minmax.json")`.
+
+| Chỉ số | Validation (`11,992` mẫu) | Test (`10,000` mẫu) | Chênh lệch (`Test − Val`) |
+| :--- | :---: | :---: | :---: |
+| **Accuracy (%)** | `89.79%` | **`89.96%`** | `+0.17%` |
+| **Cross-Entropy Loss** | `0.3139` | **`0.3056`** | `-0.0083` |
+| **Macro-F1 (%)** | `89.77%` | **`89.93%`** | `+0.16%` |
+| **Shirt F1 — lớp 6 (%)** | `73.07%` | `71.94%` | `-1.13%` |
+
+- **Phân tích lỗi & hành vi tự tin (calibration):**
+  - Tổng số ca đoán sai: **`1,004 / 10,000` (`10.04%`)**; trong đó **`206` ca (`20.5%` tổng số lỗi)** mô hình đoán sai với độ tự tin **`P ≥ 90%`** (xác nhận cảnh báo từ `||W||₂ = 46.89` ở Bước 6).
+  - Độ tự tin trung bình: nhóm đúng **`94.77%`** (`mean loss = 0.0632`) vs nhóm sai **`71.87%`** (`mean loss = 2.4772`).
+  - **Top cặp nhầm lẫn lớn nhất trên Test:** `Shirt → T-shirt/top` (`163`, `16.3%`), `Coat → Pullover` (`92`, `9.2%`), `T-shirt/top → Shirt` (`87`, `8.7%`), `Shirt → Pullover` (`67`, `6.7%`), `Pullover → Shirt` (`65`, `6.5%`), `Shirt → Coat` (`61`, `6.1%`), `Pullover → Coat` (`55`, `5.5%`).
+  - **Phát hiện trực quan từ Top 20 High-Loss gallery:** nhiều ca loss cao nhất là mẫu ngoại lai hình dáng / nghi ngờ lỗi nhãn gốc (vd: `#1 idx=4451` và `#4 idx=6541` áo hai dây giống quai `Bag`, `#3 idx=5232` giống `T-shirt/top` nhưng nhãn `Dress`, `#11 idx=4901` ảnh ghép cả áo lẫn quần nhãn `Trouser`, `#5 idx=4640` túi nhỏ ngang `Cov = 23%` đoán `Sneaker`).
+
+---
+
 ## 5. Đầu việc đang mở & Bước tiếp theo (Open Items & Next Steps)
 
-1. **Chốt ứng viên cuối cho Bước 7 (`mlp_v1_plain` theo `Val Acc` vs `mlp_l2_1e-4` theo `Val Loss` & `Shirt F1`)**, sau đó triển khai **Bước 7 — Final Evaluation & Error Analysis (`src/evaluation.py`):**
-   - Mở tập Test (`fashion-mnist_test.csv`) **đúng 1 lần**, áp dụng `PixelScaler.load("output/preprocessing/step4_scaled/scaler_minmax.json")`, đánh giá mô hình cuối, vẽ Confusion Matrix Test và phân tích mẫu lỗi **High-Loss**.
-2. **Đầu việc phụ (chưa thực hiện):** Push Bước 5 & Bước 6 lên nhánh `feat/lab1-csv-eda` (hiên remote đang dừng ở `bccdfe0` — hết Bước 4), đồng bộ `docs/conversation-history.md` khi cần.
+1. **Hoàn tất trọn vẹn `7/7` bước Lab 1 (Fashion-MNIST + MLP).**
+2. **Đầu việc phụ (khi người dùng yêu cầu):** Commit & push Bước 7 (`src/config.py`, `src/evaluation.py`, `src/evaluation_plots.py`, `output/evaluation/`, `logs/progress-log.md`) lên nhánh `feat/lab1-mlp-training-l2` (hoặc tạo PR gộp vào `main`).
+3. **Hướng mở rộng nếu làm tiếp:** Thử nghiệm **CNN** (tận dụng cấu trúc không gian 2D để vượt trần ~`90%` của MLP) hoặc so sánh `AdamW` + LR scheduler + `L2` nhỏ hơn (`3e-5`, `5e-5`).
